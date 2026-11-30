@@ -17,6 +17,10 @@ jobs:
       - run: npm ci
       - name: Check the app loads
         run: node -e "require('./src/app')"
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test -- --ci --reporters=default --reporters=github-actions
   package:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -57,7 +61,7 @@ jobs:
         run: |
           docker run -d -p 3000:3000 \
           "ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}"
-          curl -sSf --retry 10 --retry-connrefused --retry-delay 2 \
+          curl -sSf --retry 10 --retry-all-errors --retry-delay 2 \
           http://localhost:3000/api/info
   production:
     needs: staging
@@ -77,5 +81,5 @@ jobs:
         run: |
           docker run -d -p 3000:3000 \
           "ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}"
-          curl -sSf --retry 10 --retry-connrefused --retry-delay 2 \
+          curl -sSf --retry 10 --retry-all-errors --retry-delay 2 \
           http://localhost:3000/api/info
