@@ -21,6 +21,8 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test -- --ci --reporters=default --reporters=github-actions
+      - name: Check dependencies
+        run: npm audit --audit-level=high
   package:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
