@@ -65,12 +65,15 @@ jobs:
         run: |
           echo "$TOKEN" |
           docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Deploy and check
+      - name: Deploy and check health
         run: |
-          docker run -d -p 3000:3000 \
+          docker run -d --name meridian -p 3000:3000 \
           "ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}"
           curl -sSf --retry 10 --retry-all-errors --retry-delay 2 \
-          http://localhost:3000/api/info
+          http://localhost:3000/health
+      - name: Show the app log
+        if: always()
+        run: docker logs meridian
   production:
     needs: staging
     runs-on: ubuntu-latest
@@ -85,9 +88,12 @@ jobs:
         run: |
           echo "$TOKEN" |
           docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Deploy and check
+      - name: Deploy and check health
         run: |
-          docker run -d -p 3000:3000 \
+          docker run -d --name meridian -p 3000:3000 \
           "ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA::7}"
           curl -sSf --retry 10 --retry-all-errors --retry-delay 2 \
-          http://localhost:3000/api/info
+          http://localhost:3000/health
+      - name: Show the app log
+        if: always()
+        run: docker logs meridian
